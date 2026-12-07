@@ -79,6 +79,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .mes,.cx{border:2px solid transparent;background:var(--card);border-radius:18px;padding:14px;text-align:left;display:grid;gap:8px}.mes:hover,.cx:hover{border-color:var(--line)}.mes[aria-pressed=true],.cx[aria-pressed=true]{border-color:var(--pri)}
 .mes strong,.cx strong{font-weight:600;font-size:18px}.mes .mut,.cx .mut{font-size:13px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.btn[aria-pressed=true]{background:var(--pri);color:var(--prik)}
+.rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));column-gap:28px}.rec .li{border:0}.card>.row>.btn.s{background:var(--soft)}
+#rtxt{background:var(--soft);border-radius:16px;padding:14px 16px;font-size:15px;max-height:55vh;overflow:auto}#rtxt>*{display:block;min-height:.8em;overflow-wrap:anywhere}
 /* campos */
 label.f{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--mut)}
 input:not([type=radio],[type=checkbox]){width:100%;min-height:46px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:8px 14px;font-size:16px;color:var(--ink)}
@@ -143,8 +145,9 @@ dialog form{padding:22px;display:grid;gap:16px}.foot{display:flex;justify-conten
 
 <div class="view" id="v-inicio" hidden>
 <div class="g3" id="kpi"></div>
+<section class="card" style="gap:8px"><div class="row"><div><h2>Recebimentos do mês</h2><p class="mut" id="rt1"></p></div><button class="btn s" type="button" data-abre="dbn">+ Bônus</button></div><div class="rec" id="rec1"></div></section>
 <div class="g21"><section class="card"><div><h2>Gastos por mês</h2><p class="mut" id="chsub"></p></div><div class="chart" id="chart"></div></section>
-<section class="card rosca"><div class="row"><h2>Para onde vai o salário</h2></div><div class="donut" id="donut"></div><div class="leg" id="leg"></div></section></div>
+<section class="card rosca"><div class="row"><h2>Para onde vai o dinheiro</h2></div><div class="donut" id="donut"></div><div class="leg" id="leg"></div></section></div>
 <div class="g2"><section class="card"><div class="row"><h2>Contas do mês</h2><button class="btn q" type="button" data-ir="meses">Abrir mês</button></div><div><div class="bar big"><i id="pbar"></i></div><p class="mut" id="ptxt" style="margin-top:8px"></p></div><div id="top5"></div></section>
 <section class="card"><div class="row"><h2>Caixinhas</h2><button class="btn q" type="button" data-ir="caixinhas">Ver todas</button></div><div id="minic"></div></section></div></div>
 
@@ -153,6 +156,8 @@ dialog form{padding:22px;display:grid;gap:16px}.foot{display:flex;justify-conten
 <section class="card" id="ano"><div class="row"><div><h2 id="qnome"></h2><p class="mut" id="qper"></p></div><button class="btn q" type="button" id="qdel">Apagar quadro</button></div><div class="split" id="asplit"></div><div class="leg" id="aleg"></div></section>
 <div class="meses" id="meses"></div>
 <section class="card" id="det"><div class="row"><h2 id="dnome" class="cap" style="font-size:24px"></h2><b class="big num" id="dsobra" style="font-size:28px"></b></div>
+<div><button class="btn pri" type="button" data-abre="dr">Enviar resumo</button></div>
+<div class="lado" style="align-self:auto"><div class="row"><div><h2>Recebimentos</h2><p class="mut" id="rt2"></p></div><button class="btn" type="button" data-abre="dbn">+ Bônus</button></div><div class="rec" id="rec2"></div></div>
 <p class="mut">Pagou? Toque na conta e ela passa para o outro lado. Salva na hora.</p>
 <div class="g2"><div class="lado"><div class="row"><h2>Falta pagar</h2><b class="num" id="tfalta"></b></div><div id="dfalta"></div></div>
 <div class="lado ok"><div class="row"><h2>Já pago</h2><b class="num" id="tpago"></b></div><div id="dpago"></div></div></div>
@@ -162,7 +167,7 @@ dialog form{padding:22px;display:grid;gap:16px}.foot{display:flex;justify-conten
 <div class="row save" id="dbar" hidden><b>Mês não salvo</b><div class="acts" style="width:auto"><button class="btn q" type="button" id="ddesc">Descartar</button><button class="btn pri" type="button" id="dsalvar">Salvar mês</button></div></div></section></div>
 
 <div class="view" id="v-fixos" hidden>
-<section class="card"><label class="f" style="max-width:280px">Salário por mês (R$)<input id="salario" inputmode="decimal"></label></section>
+<section class="card"><div class="row"><div><h2>O que entra todo mês</h2><p class="mut">Mudar aqui muda todos os meses. Bônus você adiciona só no mês em que ganhou.</p></div><b class="num" id="rtot"></b></div><div id="rlist"></div><form id="rf" class="add"><input id="rnome" required maxlength="80" placeholder="Quem paga" aria-label="Quem paga"><input id="rvalor" required inputmode="decimal" placeholder="0,00" aria-label="Valor por mês em reais"><button class="btn pri">Adicionar</button></form></section>
 <section class="card"><div><h2>Gastos fixos</h2><p class="mut">Mudanças aqui salvam sozinhas e valem para todos os meses, inclusive os passados.</p></div><div id="flist"></div></section><div><button class="btn q" type="button" id="sair">Sair da conta</button></div></div>
 
 <div class="view" id="v-caixinhas" hidden>
@@ -173,6 +178,8 @@ dialog form{padding:22px;display:grid;gap:16px}.foot{display:flex;justify-conten
 </main></div>
 
 <dialog id="dq" aria-labelledby="t1"><form id="nq"><h2 id="t1">Novo quadro de 12 meses</h2><label class="f">Nome<input id="nqnome" required maxlength="40" placeholder="Ex.: 2028"></label><label class="f">Primeiro mês<input id="nqini" type="month" required></label><p class="err" role="alert"></p><div class="foot"><button class="btn q" type="button" data-x>Cancelar</button><button class="btn pri">Criar quadro</button></div></form></dialog>
+<dialog id="dbn" aria-labelledby="t4"><form id="bf"><div><h2 id="t4">Adicionar bônus</h2><p class="mut cap" id="bmes"></p></div><label class="f">Nome<input id="bnome" required maxlength="80" value="Bônus"></label><label class="f">Valor (R$)<input id="bvalor" required inputmode="decimal" placeholder="0,00"></label><p class="err" role="alert"></p><div class="foot"><button class="btn q" type="button" data-x>Cancelar</button><button class="btn pri">Adicionar</button></div></form></dialog>
+<dialog id="dr" aria-labelledby="t5"><form id="rs"><h2 id="t5">Resumo do mês</h2><div id="rtxt" tabindex="0"></div><p class="err" role="alert"></p><div class="foot" style="flex-wrap:wrap"><button class="btn q" type="button" data-x>Fechar</button><button class="btn" type="button" id="rcopia" style="background:var(--soft)">Copiar</button><button class="btn pri" id="renvia">Enviar</button></div></form></dialog>
 <dialog id="df" aria-labelledby="t2"><form id="ff"><h2 id="t2">Novo gasto fixo</h2><label class="f">Nome<input id="fnome" required maxlength="80" placeholder="Ex.: Internet"></label><label class="f">Valor por mês (R$)<input id="fvalor" required inputmode="decimal" placeholder="0,00"></label><label class="ck"><input type="checkbox" id="fpar">É parcelado</label><div class="g2" id="fbox" hidden><label class="f">Parcelas<input id="fparc" type="number" min="2" max="120" value="8"></label><label class="f">Mês da 1ª parcela<input id="fini" type="month"></label></div><p class="err" role="alert"></p><div class="foot"><button class="btn q" type="button" data-x>Cancelar</button><button class="btn pri">Adicionar</button></div></form></dialog>
 <dialog id="dc" aria-labelledby="t3"><form id="nc"><h2 id="t3">Nova caixinha</h2><label class="f">Nome<input id="ncnome" required maxlength="40" placeholder="Ex.: Lua de mel"></label>
 <div><p class="mut" style="margin-bottom:8px">Tabelas prontas, iguais às dos vídeos</p><div class="opts">
@@ -196,7 +203,7 @@ function parseValor(s){s=String(s).trim().replace(/\s|R\$/g,"");if(s.includes(",
 const addMes=(m,k)=>{const[y,mm]=m.split("-").map(Number),t=y*12+mm-1+k;return Math.floor(t/12)+"-"+String(t%12+1).padStart(2,"0")};
 const difMes=(a,b)=>{const[ya,ma]=a.split("-").map(Number),[yb,mb]=b.split("-").map(Number);return(ya-yb)*12+ma-mb};
 const fixosDoMes=(fx,m)=>fx.map(f=>{if(!f.parcelas)return f;const i=difMes(m,f.inicio);return i>=0&&i<f.parcelas?{...f,parc:`Parcela ${i+1} de ${f.parcelas}`}:null}).filter(Boolean);
-const calc=(o,mes,m)=>{const fx=fixosDoMes(o.fixos,m).filter(f=>!mes.fora.includes(f.id)),f=soma(fx),c=soma(mes.contas);return{fx,f,c,gasto:f+c,sobra:o.salario-f-c}};
+const calc=(o,mes,m)=>{const fx=fixosDoMes(o.fixos,m).filter(f=>!mes.fora.includes(f.id)),f=soma(fx),c=soma(mes.contas);return{fx,f,c,entra:o.salario,gasto:f+c,sobra:o.salario-f-c}};
 const linhas=a=>a.flatMap(v=>Array(10).fill(v*100));
 function gerar(t,n,meta,passo){
   if(t==="m6")return linhas([30,40,40,50,50,50,75,75,90,100]);
@@ -222,7 +229,7 @@ const foco=(()=>{const d=new Date(),m=d.getFullYear()+"-"+String(d.getMonth()+1)
 let db=null,quadros=[],qid=null,meses={},sel=null,off=null,caixas=[],cid=null,pagos={},offP=null,vista="inicio";
 let okQ=false,okM=false,okP=false,okO=false,okC=false,pronto=false;
 // shortcut: fixos são globais; mudar um fixo muda também os meses que já passaram
-let orc={salario:0,fixos:[]},rasc={};
+let orc={salario:0,rendas:[],fixos:[]},rasc={};
 const rk=m=>qid+"/"+m,quadro=()=>quadros.find(q=>q.id===qid),caixa=()=>caixas.find(c=>c.id===cid),lista=()=>{const q=quadro();return q?Array.from({length:12},(_,i)=>addMes(q.inicio,i)):[]};
 const data=m=>{const[y,k]=m.split("-");return new Date(y,k-1,1)},nomeMes=m=>data(m).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),curto=m=>data(m).toLocaleDateString("pt-BR",{month:"short"}).replace(".","");
 const mesDe=m=>{const p=rasc[rk(m)]||meses[m]||{};return{contas:(Array.isArray(p.contas)?p.contas:[]).filter(c=>typeof c.valor==="number"),fora:Array.isArray(p.fora)?p.fora:[],nota:String(p.nota||"")}};
@@ -234,34 +241,47 @@ const status=t=>$("status").textContent=t;
 const erro=()=>status("Não salvou. Confira a internet e tente de novo.");
 function salvar(path,d,op="set",falhou){if(!db)return;status("Salvando…");db.doc(path)[op](d).then(()=>status("Tudo salvo ✓")).catch(()=>{erro();falhou?.()})}
 function confirma(b,txt,fn){const volta=()=>{clearTimeout(b.t);b.t=0;b.textContent=b.o;b.classList.remove("conf")};if(b.t){volta();fn()}else{b.o=b.textContent;b.textContent=txt;b.classList.add("conf");b.t=setTimeout(volta,3000)}}
-function li(el,{nome,meta,valor,pago,check,acao}){const r=h(check?"label":"div","li"+(pago?" off":""));
-  if(check){const c=h("input");c.type="checkbox";c.checked=pago;c.setAttribute("aria-label",nome+", pago");c.onchange=()=>check(c.checked);r.append(c)}
+function li(el,{nome,meta,valor,pago,check,acao,feito="pago"}){const r=h(check?"label":"div","li"+(pago&&feito==="pago"?" off":""));
+  if(check){const c=h("input");c.type="checkbox";c.checked=pago;c.setAttribute("aria-label",nome+", "+feito);c.onchange=()=>check(c.checked);r.append(c)}
   const t=h("div",null,nome);if(meta)t.append(h("small",null,meta));r.append(t,h("b","num",brl(valor)));
   if(acao){const[x,fn,conf]=acao,b=h("button","btn q",x);b.type="button";b.setAttribute("aria-label",(x==="✕"?"Apagar":x)+" "+nome);b.onclick=()=>conf?confirma(b,"Apagar?",fn):fn();r.append(b)}el.append(r)}
 // pagos ficam em quadros/{q}/pagos/{mês} = {chave:true}, fora do rascunho do mês; contas antigas não têm id
 const chave=c=>c.id||"c_"+(c.nome+"_"+c.valor).replace(/[^A-Za-z0-9]/g,"_");
+// no mesmo registro: b_xxx = bônus do mês {nome,valor} (null = apagado), r_xxx = salário ou bônus recebido
+const bonus=m=>Object.entries(pagos[m]||{}).filter(([k,v])=>k.startsWith("b_")&&v?.valor>0).map(([id,v])=>({id,...v,bonus:true}));
+const entradas=m=>[...orc.rendas,...bonus(m)].map(x=>({...x,ok:!!pagos[m]?.["r_"+x.id]}));
+const conta=m=>calc({...orc,salario:orc.salario+soma(bonus(m))},mesDe(m),m);
 const itens=m=>{const p=pagos[m]||{},mes=mesDe(m);return[...calc(orc,mes,m).fx.map(f=>({...f,k:f.id,fixo:true})),...mes.contas.map((c,i)=>({...c,k:chave(c),i}))].map(x=>({...x,pago:!!p[x.k]}))};
 const falta=m=>soma(itens(m).filter(x=>!x.pago));
-function marca(m,k,v){const q=qid,tinha=pagos[m];pagos[m]={...tinha,[k]:v};render();salvar(`quadros/${q}/pagos/${m}`,{[k]:v},tinha?"update":"set",()=>{if(q!==qid)return;if(tinha)pagos[m]={...pagos[m],[k]:!v};else delete pagos[m];render()})}
+function marca(m,k,v){const q=qid,tinha=pagos[m];pagos[m]={...tinha,[k]:v};render();salvar(`quadros/${q}/pagos/${m}`,{[k]:v},tinha?"update":"set",()=>{if(q!==qid)return;if(tinha)pagos[m]={...pagos[m],[k]:tinha[k]};else delete pagos[m];render()})}
 const linhaConta=(el,x,acao)=>li(el,{nome:x.nome,meta:x.fixo?x.parc||"Gasto fixo":"",valor:x.valor,pago:x.pago,check:v=>marca(sel,x.k,v),acao});
+function receb(n){const a=entradas(sel),e=limpa("rec"+n,a.length?"":"Cadastre quem paga na página Fixos.");$("rt"+n).textContent=a.length?`Recebido ${brl(soma(a.filter(x=>x.ok)))} de ${brl(soma(a))}`:"";
+  a.forEach(x=>li(e,{nome:x.nome,meta:x.ok?"Recebido ✓":"Ainda não recebi",valor:x.valor,pago:x.ok,feito:"recebido",check:v=>marca(sel,"r_"+x.id,v),acao:x.bonus&&["✕",()=>marca(sel,x.id,null),true]}))}
 const limpa=(id,vazio)=>{const e=$(id);e.replaceChildren();if(vazio)e.append(h("p","mut",vazio));return e};
 const medidor=p=>{const b=h("div","bar"),i=h("i");i.style.width=Math.min(100,p)+"%";b.append(i);return b};
 function legenda(id,a){const e=limpa(id);a.forEach(([n,v,c])=>{const d=h("div"),i=h("i");i.style.background=`var(--${c})`;d.append(i,h("span",null,n),h("b","num",brl(v)));e.append(d)})}
 
+// ---- resumo para mandar no WhatsApp (*assim* vira negrito) ----
+function resumo(m){const c=conta(m),en=entradas(m),it=itens(m),nota=mesDe(m).nota.trim(),pg=it.filter(x=>x.pago),fl=it.filter(x=>!x.pago),l=(i,a)=>a.map(x=>`${i} ${x.nome}${x.parc?` (${x.parc.toLowerCase()})`:""}: ${brl(x.valor)}`);
+  return[`*Contas de ${nomeMes(m)}*`,"",`*Recebido: ${brl(soma(en.filter(x=>x.ok)))} de ${brl(c.entra)}*`,...en.flatMap(x=>l(x.ok?"✅":"⏳",[x]).map(t=>t+(x.ok?"":" (ainda não)"))),
+    "",`*Já pago: ${brl(soma(pg))}*`,...(pg.length?l("✅",pg):["Nada ainda"]),"",`*Falta pagar: ${brl(soma(fl))}*`,...(fl.length?l("⏳",fl):["Nada pendente"]),
+    "",`*Total de gastos: ${brl(c.gasto)}*`,`*${c.sobra<0?"Vai faltar":"Sobra"}${nota&&c.sobra>=0?` (${nota})`:""}: ${brl(Math.abs(c.sobra))}*`,
+    ...(caixas.length?["","*Caixinhas*",...caixas.map(x=>{const p=prog(x);return`• ${x.nome}: ${brl(p.g)} de ${brl(p.meta)}`})]:[])].join("\n").replace(/\u00a0/g," ")}
+
 // ---- início ----
 const icones={sobra:'<path d="M4 8.5A2.5 2.5 0 0 1 6.500 6H18v12H6.500A2.500 2.500 0 0 1 4 15.500zM18 10h2v4h-4a2 2 0 0 1 0-4z"/>',gasto:'<rect x="3.500" y="6" width="17" height="12" rx="2.500"/><path d="M3.500 10.500h17M7 14.500h3"/>',cofre:'<path d="M12 4v16M16 7.500c-1-1-2.300-1.500-4-1.500-5 0-5 5.500 0 6s5 6 0 6c-1.700 0-3-.5-4-1.500"/>'};
-function inicio(){const ms=lista(),c=calc(orc,mesDe(sel),sel),nota=mesDe(sel).nota,pc=v=>Math.round(v/orc.salario*100);
+function inicio(){const ms=lista(),c=conta(sel),nota=mesDe(sel).nota,pc=v=>c.entra?Math.round(v/c.entra*100):0;receb(1);
   const ps=caixas.map(prog),g=tot(ps.map(p=>p.g)),mt=tot(ps.map(p=>p.meta)),k=limpa("kpi");
-  [["Sobra do mês"+(nota?" · "+nota:""),c.sobra,pc(c.sobra)+"% do salário",c.sobra<0?"b":"","sobra","verde"],["Gastos do mês",c.gasto,pc(c.gasto)+"% do salário","n","gasto","lilas"],["Guardado",g,mt?Math.floor(g/mt*100)+"% das metas":"sem caixinha","n","cofre","areia"]].forEach(([l,v,t,tc,ic,cor])=>{
+  [["Sobra do mês"+(nota?" · "+nota:""),c.sobra,pc(c.sobra)+"% do que entra",c.sobra<0?"b":"","sobra","verde"],["Gastos do mês",c.gasto,pc(c.gasto)+"% do que entra","n","gasto","lilas"],["Guardado",g,mt?Math.floor(g/mt*100)+"% das metas":"sem caixinha","n","cofre","areia"]].forEach(([l,v,t,tc,ic,cor])=>{
     const s=h("section","card st"),a=h("div"),i=h("span","ic"),b=h("div","v"),n=h("b","num"+(v<0?" bad":""),brl(v));i.style.background=`var(--${cor})`;i.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${icones[ic]}</svg>`;n.dataset.c=v;a.append(i,h("span",null,l));b.append(n,h("span","tag "+tc,t));s.append(a,b);k.append(s)});
-  const gs=ms.map(m=>calc(orc,mesDe(m),m).gasto),max=Math.max(100000,Math.ceil(Math.max(...gs)/100000)*100000),ch=limpa("chart");
+  const gs=ms.map(m=>conta(m).gasto),max=Math.max(100000,Math.ceil(Math.max(...gs)/100000)*100000),ch=limpa("chart");
   $("chsub").textContent="Toque numa barra para ver o mês";
   [1,.5,0].forEach(f=>{const t=h("div","tick");t.style.top=`calc(52px + (100% - 80px)*${1-f})`;t.append(h("span",null,"R$ "+(max*f/100).toLocaleString("pt-BR")));ch.append(t)});
   ms.forEach((m,n)=>{const b=h("button","col"),w=h("div","b"),i=h("i"),p=gs[n]/max*100;b.type="button";b.style.setProperty("--n",n);b.setAttribute("aria-pressed",m===sel);b.setAttribute("aria-label",`${nomeMes(m)}: ${brl(gs[n])}`);b.title=brl(gs[n]);i.style.height=p+"%";w.append(i);
     if(m===sel){const t=h("span","tip num",brl(gs[n]));t.style.bottom=`calc(${p}% + 8px)`;w.append(t)}b.append(w,h("span",null,curto(m)));b.onclick=()=>{sel=m;render();$("chart").querySelectorAll(".col")[n].focus()};ch.append(b)});
   const partes=[["Fixos",c.f,"lilas"],["Cartões e outros",c.c,"azul"],["Sobra",Math.max(0,c.sobra),"verde"]],T=tot(partes.map(p=>p[1]))||1,d=limpa("donut");let ac=0,sv="";
   partes.forEach(([,v,cor])=>{const p=v/T*100;if(p>0)sv+=`<circle cx="60" cy="60" r="48" pathLength="100" style="stroke:var(--${cor})" stroke-dasharray="${Math.max(.5,p-1.5)} 100" stroke-dashoffset="${-ac}"/>`;ac+=p});
-  d.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true">${sv}</svg>`;const ce=h("div");ce.append(h("b","num",brl(c.sobra<0?c.gasto:orc.salario)),h("span","mut",c.sobra<0?"gastos":"salário"));d.append(ce);
+  d.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true">${sv}</svg>`;const ce=h("div");ce.append(h("b","num",brl(c.sobra<0?c.gasto:c.entra)),h("span","mut",c.sobra<0?"gastos":"entra no mês"));d.append(ce);
   legenda("leg",c.sobra<0?partes.slice(0,2):partes);
   const it=itens(sel).sort((a,b)=>a.pago-b.pago||b.valor-a.valor),fl=falta(sel),t5=limpa("top5",it.length?"":"Nenhuma conta neste mês.");it.forEach(x=>linhaConta(t5,x));
   $("pbar").style.width=(c.gasto?(c.gasto-fl)/c.gasto*100:0)+"%";$("ptxt").textContent=!it.length?"":fl?`Falta pagar ${brl(fl)}. Já pago ${brl(c.gasto-fl)}.`:`Tudo pago: ${brl(c.gasto)}.`;
@@ -270,18 +290,23 @@ function inicio(){const ms=lista(),c=calc(orc,mesDe(sel),sel),nota=mesDe(sel).no
 // ---- meses ----
 function telaMeses(){const q=quadro(),ms=lista(),tb=limpa("tabs");quadros.forEach(x=>{const b=h("button","btn",x.nome);b.type="button";b.setAttribute("aria-pressed",x.id===qid);b.onclick=()=>abrirQuadro(x.id);tb.append(b)});
   tb.hidden=quadros.length<2;$("ano").hidden=$("det").hidden=$("meses").hidden=!q;if(!q)return;
-  const cs=ms.map(m=>calc(orc,mesDe(m),m)),F=tot(cs.map(c=>c.f)),C=tot(cs.map(c=>c.c)),S=tot(cs.map(c=>c.sobra)),sp=limpa("asplit");
-  $("qnome").textContent=q.nome;$("qper").textContent=`12 meses de salário: ${brl(orc.salario*12)}`;
+  const cs=ms.map(conta),F=tot(cs.map(c=>c.f)),C=tot(cs.map(c=>c.c)),S=tot(cs.map(c=>c.sobra)),sp=limpa("asplit");
+  $("qnome").textContent=q.nome;$("qper").textContent=`Entra nos 12 meses: ${brl(tot(cs.map(c=>c.entra)))}`;
   [[F,"lilas"],[C,"azul"],[Math.max(0,S),"verde"]].forEach(([v,c])=>{const i=h("i");i.style.cssText=`flex:${v} 0 0;background:var(--${c})`;sp.append(i)});legenda("aleg",[["Fixos",F,"lilas"],["Cartões e outros",C,"azul"],["Sobra",S,"verde"]]);
   const g=limpa("meses");ms.forEach((m,i)=>{const b=h("button","mes"),t=h("span","row");b.type="button";b.style.setProperty("--i",i/2);b.setAttribute("aria-pressed",m===sel);t.append(h("b","cap",curto(m)+" "+m.slice(2,4)));if(rasc[rk(m)])t.append(h("span","tag b","não salvo"));
-    b.append(t,h("strong","num"+(cs[i].sobra<0?" bad":""),brl(cs[i].sobra)),medidor(cs[i].gasto/orc.salario*100),h("span","mut num","Gastos "+brl(cs[i].gasto)),h("span","mut num",!cs[i].gasto?"Sem contas":falta(m)?"Falta pagar "+brl(falta(m)):"Tudo pago ✓"));b.onclick=()=>{sel=m;render();$("det").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};g.append(b)});
-  const mes=mesDe(sel),c=calc(orc,mes,sel);$("dnome").textContent=nomeMes(sel);$("dsobra").textContent=(c.sobra<0?"Falta ":"Sobra ")+brl(Math.abs(c.sobra));$("dsobra").classList.toggle("bad",c.sobra<0);
+    b.append(t,h("strong","num"+(cs[i].sobra<0?" bad":""),brl(cs[i].sobra)),medidor(cs[i].gasto/(cs[i].entra||1)*100),h("span","mut num","Gastos "+brl(cs[i].gasto)),h("span","mut num",!cs[i].gasto?"Sem contas":falta(m)?"Falta pagar "+brl(falta(m)):"Tudo pago ✓"));b.onclick=()=>{sel=m;render();$("det").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};g.append(b)});
+  const mes=mesDe(sel),c=conta(sel);receb(2);$("dnome").textContent=nomeMes(sel);$("dsobra").textContent=(c.sobra<0?"Falta ":"Sobra ")+brl(Math.abs(c.sobra));$("dsobra").classList.toggle("bad",c.sobra<0);
   const it=itens(sel),fl=falta(sel);$("tfalta").textContent=brl(fl);$("tpago").textContent=brl(c.gasto-fl);
   [["dfalta",false,it.length?"Nada pendente. Tudo pago!":"Nenhuma conta neste mês."],["dpago",true,"Nada pago ainda."]].forEach(([id,pg,vz])=>{const l=it.filter(x=>x.pago===pg),e=limpa(id,l.length?"":vz);l.forEach(x=>linhaConta(e,x,x.fixo?["Tirar",()=>muda({fora:[...mes.fora,x.id]})]:["✕",()=>muda({contas:mes.contas.filter((_,j)=>j!==x.i)}),true]))});
   const fo=fixosDoMes(orc.fixos,sel).filter(f=>mes.fora.includes(f.id)),e=limpa("dfora");$("foras").hidden=!fo.length;fo.forEach(f=>li(e,{nome:f.nome,valor:f.valor,acao:["Voltar",()=>muda({fora:mes.fora.filter(x=>x!==f.id)})]}));
   if(document.activeElement!==$("nota"))$("nota").value=mes.nota;$("dbar").hidden=!rasc[rk(sel)]}
 const muda=p=>{rasc[rk(sel)]={...mesDe(sel),...p};render()};
-function telaFixos(){if(document.activeElement!==$("salario"))$("salario").value=fmt(orc.salario);const f=limpa("flist",orc.fixos.length?"":"Nenhum gasto fixo ainda.");orc.fixos.forEach(x=>li(f,{nome:x.nome,meta:x.parcelas?`${x.parcelas} parcelas, de ${nomeMes(x.inicio)} a ${nomeMes(addMes(x.inicio,x.parcelas-1))}`:"Todo mês",valor:x.valor,acao:["✕",()=>salvarOrc({...orc,fixos:orc.fixos.filter(y=>y.id!==x.id)}),true]}))}
+function telaFixos(){$("rtot").textContent=brl(orc.salario);
+  // não redesenha enquanto a pessoa digita um valor
+  if(!document.activeElement?.matches("#rlist input")){const l=limpa("rlist",orc.rendas.length?"":"Nada cadastrado ainda.");orc.rendas.forEach(x=>{const r=h("div","li"),i=h("input"),b=h("button","btn q","✕");i.value=fmt(x.valor);i.inputMode="decimal";i.style.width="120px";i.setAttribute("aria-label","Valor por mês de "+x.nome);b.type="button";b.setAttribute("aria-label","Apagar "+x.nome);
+    i.onchange=()=>{const v=parseValor(i.value);if(v)salvarRendas(orc.rendas.map(y=>y.id===x.id?{...y,valor:v}:y));else{status("Valor inválido.");i.value=fmt(orc.rendas.find(y=>y.id===x.id)?.valor??x.valor)}};b.onclick=()=>confirma(b,"Apagar?",()=>salvarRendas(orc.rendas.filter(y=>y.id!==x.id)));r.append(h("div",null,x.nome),i,b);l.append(r)})}
+  const f=limpa("flist",orc.fixos.length?"":"Nenhum gasto fixo ainda.");orc.fixos.forEach(x=>li(f,{nome:x.nome,meta:x.parcelas?`${x.parcelas} parcelas, de ${nomeMes(x.inicio)} a ${nomeMes(addMes(x.inicio,x.parcelas-1))}`:"Todo mês",valor:x.valor,acao:["✕",()=>salvarOrc({...orc,fixos:orc.fixos.filter(y=>y.id!==x.id)}),true]}))}
+const salvarRendas=a=>salvarOrc({...orc,rendas:a,salario:soma(a)});
 const salvarOrc=o=>{orc=o;render();salvar("config/orcamento",o)};
 
 // ---- caixinhas ----
@@ -293,10 +318,10 @@ function telaCaix(){const c=caixa(),l=limpa("clist");$("cvazio").hidden=!!caixas
     b.onclick=()=>{c.marcados={...p.k,[i]:!on};render();$("grade").children[i].focus({preventScroll:true});salvar("caixinhas/"+c.id,{marcados:{[i]:!on}},"update",()=>{c.marcados={...c.marcados,[i]:on};render()})};g.append(b)})}
 
 // ---- páginas e movimento ----
-const T={inicio:["Olá, casal!","Veja como está o dinheiro de vocês"],meses:["Meses","Cartões e gastos de cada mês","+ Novo quadro","dq"],fixos:["Todo mês","Salário e gastos que se repetem","+ Gasto fixo","df"],caixinhas:["Caixinhas","Um valor riscado a cada depósito","+ Nova caixinha","dc"]};
+const T={inicio:["Olá, casal!","Veja como está o dinheiro de vocês","Enviar resumo","dr"],meses:["Meses","Cartões e gastos de cada mês","+ Novo quadro","dq"],fixos:["Todo mês","O que entra e o que se repete","+ Gasto fixo","df"],caixinhas:["Caixinhas","Um valor riscado a cada depósito","+ Nova caixinha","dc"]};
 function render(){guarda("rasc",JSON.stringify(rasc));const ms=lista();if(!ms.includes(sel))sel=ms.includes(foco)?foco:ms[0];
   const vazio=pronto&&!ms.length&&vista==="inicio",[a,b,bt]=T[vista];$("h1").textContent=a;$("sub").textContent=b;$("aviso").hidden=pronto&&!vazio;if(vazio)$("avisot").textContent="Crie um quadro de 12 meses na página Meses para começar.";
-  $("navmes").hidden=!pronto||vista!=="inicio"||!ms.length;$("acao").hidden=!pronto||!bt;$("acao").textContent=bt||"";
+  $("navmes").hidden=!pronto||vista!=="inicio"||!ms.length;$("acao").hidden=!pronto||vazio;$("acao").textContent=bt||"";
   Object.keys(T).forEach(v=>$("v-"+v).hidden=v!==vista||!pronto||vazio);$$(".rail button").forEach(x=>x.dataset.v===vista?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));
   if(!pronto||vazio)return;if(sel){$("mesn").textContent=nomeMes(sel);$("ant").disabled=sel===ms[0];$("prox").disabled=sel===ms[11]}
   ({inicio,meses:telaMeses,fixos:telaFixos,caixinhas:telaCaix})[vista]()}
@@ -311,7 +336,8 @@ const abertura=performance.now();
 function chegou(){if(pronto||!(okQ&&okO&&okC&&(okM&&okP||!quadros.length)))return;pronto=true;clearTimeout(tl);status("");const reduz=matchMedia("(prefers-reduced-motion:reduce)").matches;setTimeout(entra,reduz?0:Math.max(0,1150-(performance.now()-abertura)))}
 
 // ---- ações ----
-const abre=id=>{const d=$(id);d.querySelector(".err").textContent="";d.showModal();if(id==="dc")previa()};$("acao").onclick=()=>abre(T[vista][3]);$$("[data-x]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+const abre=id=>{const d=$(id);d.querySelector(".err").textContent="";d.showModal();if(id==="dc")previa();if(id==="dbn")$("bmes").textContent=nomeMes(sel);
+  if(id==="dr"){txt=resumo(sel);$("rtxt").replaceChildren(...txt.split("\n").map(l=>l[0]==="*"?h("b",null,l.slice(1,-1)):h("span",null,l)));$("renvia").hidden=!navigator.share}};let txt="";$$("[data-abre]").forEach(b=>b.onclick=()=>abre(b.dataset.abre));$("acao").onclick=()=>abre(T[vista][3]);$$("[data-x]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 const falha=(id,t)=>$(id).querySelector(".err").textContent=t;
 $("dsalvar").onclick=()=>{const m=sel,k=rk(m),p=rasc[k],path=`quadros/${qid}/meses/${m}`;if(!p)return;p.nota=p.nota.trim();meses[m]=p;delete rasc[k];render();salvar(path,p,"set",()=>{rasc[k]??=p;render()})};
 $("ddesc").onclick=()=>confirma($("ddesc"),"Descartar?",()=>{delete rasc[rk(sel)];render()});
@@ -319,7 +345,10 @@ $("qdel").onclick=()=>confirma($("qdel"),"Toque de novo para apagar",()=>db.doc(
 $("cdel").onclick=()=>confirma($("cdel"),"Toque de novo para apagar",()=>db.doc("caixinhas/"+cid).delete().catch(erro));
 $("pf").onsubmit=e=>{e.preventDefault();const v=parseValor($("pvalor").value),n=$("pnome").value.trim();if(!v||!n){$(v?"pnome":"pvalor").focus();status("Confira o nome e o valor.");return}muda({contas:[...mesDe(sel).contas,{id:Math.random().toString(36).slice(2,10),nome:n,valor:v}]});$("pf").reset();$("pnome").focus()};
 $("nota").oninput=()=>muda({nota:$("nota").value});
-$("salario").onchange=()=>{const v=parseValor($("salario").value);if(v)salvarOrc({...orc,salario:v});else{status("Salário inválido.");$("salario").value=fmt(orc.salario)}};
+$("rf").onsubmit=e=>{e.preventDefault();const v=parseValor($("rvalor").value),n=$("rnome").value.trim();if(!v||!n)return status("Confira o nome e o valor.");salvarRendas([...orc.rendas,{id:Math.random().toString(36).slice(2,10),nome:n,valor:v}]);$("rf").reset()};
+$("bf").onsubmit=e=>{e.preventDefault();const v=parseValor($("bvalor").value),n=$("bnome").value.trim();if(!v||!n)return falha("dbn","Confira o nome e o valor.");marca(sel,"b_"+Math.random().toString(36).slice(2,10),{nome:n,valor:v});$("dbn").close();$("bf").reset()};
+$("rs").onsubmit=e=>{e.preventDefault();navigator.share?.({text:txt}).catch(x=>{if(x.name!=="AbortError")falha("dr","Não abriu para enviar. Use Copiar.")})};
+$("rcopia").onclick=async()=>{const b=$("rcopia");try{await navigator.clipboard.writeText(txt);b.textContent="Copiado ✓";setTimeout(()=>b.textContent="Copiar",2000)}catch{falha("dr","Não copiou. Segure o dedo no texto para copiar.")}};
 $("nqini").value=$("fini").value=foco;$("fpar").onchange=()=>$("fbox").hidden=!$("fpar").checked;
 $("nq").onsubmit=async e=>{e.preventDefault();const ini=$("nqini").value;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(ini))return falha("dq","Escreva o mês assim: 2028-01.");try{const r=await db.collection("quadros").add({nome:$("nqnome").value.trim()||ini,inicio:ini,criado:Date.now()});$("dq").close();$("nqnome").value="";abrirQuadro(r.id)}catch(x){falha("dq","Não foi possível criar. Tente de novo.")}};
 $("ff").onsubmit=e=>{e.preventDefault();const v=parseValor($("fvalor").value),n=$("fnome").value.trim();if(!v||!n)return falha("df","Confira o nome e o valor.");const f={id:Math.random().toString(36).slice(2,10),nome:n,valor:v};if($("fpar").checked){f.parcelas=parseInt($("fparc").value,10);f.inicio=$("fini").value;if(!(f.parcelas>=2)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(f.inicio))return falha("df","Confira as parcelas e o primeiro mês.")}
@@ -338,7 +367,7 @@ let tl=setTimeout(()=>{if(!pronto&&db)$("avisot").textContent="Os dados ainda n�
   if(!session){if(!navigator.onLine){$("avisot").textContent="Sem internet. O app abre sozinho quando ela voltar.";addEventListener("online",()=>location.reload());return}
     $("aviso").hidden=true;$("login").hidden=false;document.querySelector(".rail").hidden=true;$("tit").hidden=true;return}
   sb.auth.onAuthStateChange(e=>{if(e==="SIGNED_OUT")location.reload()});addEventListener("banco-voltou",()=>status(""));db=abrirBanco();
-  db.doc("config/orcamento").onSnapshot(s=>{if(s.exists){const d=s.data();orc={salario:d.salario>0?d.salario:0,fixos:(Array.isArray(d.fixos)?d.fixos:[]).filter(f=>typeof f.valor==="number"&&f.id)}}if(!s.metadata.fromCache)okO=true;chegou();render()},caiu);
+  db.doc("config/orcamento").onSnapshot(s=>{if(s.exists){const d=s.data();const rendas=(Array.isArray(d.rendas)?d.rendas:d.salario>0?[{id:"salario",nome:"Salário",valor:d.salario}]:[]).filter(r=>typeof r.valor==="number"&&r.id);orc={salario:soma(rendas),rendas,fixos:(Array.isArray(d.fixos)?d.fixos:[]).filter(f=>typeof f.valor==="number"&&f.id)}}if(!s.metadata.fromCache)okO=true;chegou();render()},caiu);
   db.collection("caixinhas").onSnapshot(s=>{caixas=s.docs.map(x=>({id:x.id,...x.data()})).filter(c=>Array.isArray(c.valores)).sort((a,b)=>(a.criado||0)-(b.criado||0));if(!caixa())cid=(caixas.find(c=>c.id===le("caixa"))||caixas[0])?.id??null;if(!s.metadata.fromCache)okC=true;chegou();render()},caiu);
   db.collection("quadros").onSnapshot(s=>{quadros=s.docs.map(x=>({id:x.id,...x.data()})).filter(q=>/^\d{4}-\d{2}$/.test(q.inicio)).sort((a,b)=>a.inicio.localeCompare(b.inicio));if(!s.metadata.fromCache)okQ=true;
     if(!quadro())abrirQuadro((quadros.find(q=>q.id===le("quadro"))||quadros.find(q=>{const d=difMes(foco,q.inicio);return d>=0&&d<12})||quadros[0])?.id??null);chegou();render()},caiu)})();
