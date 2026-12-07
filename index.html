@@ -167,7 +167,7 @@ dialog form{padding:22px;display:grid;gap:16px}.foot{display:flex;justify-conten
 <div class="row save" id="dbar" hidden><b>Mês não salvo</b><div class="acts" style="width:auto"><button class="btn q" type="button" id="ddesc">Descartar</button><button class="btn pri" type="button" id="dsalvar">Salvar mês</button></div></div></section></div>
 
 <div class="view" id="v-fixos" hidden>
-<section class="card"><div class="row"><div><h2>O que entra todo mês</h2><p class="mut">Mudar aqui muda todos os meses. Bônus você adiciona só no mês em que ganhou.</p></div><b class="num" id="rtot"></b></div><div id="rlist"></div><form id="rf" class="add"><input id="rnome" required maxlength="80" placeholder="Quem paga" aria-label="Quem paga"><input id="rvalor" required inputmode="decimal" placeholder="0,00" aria-label="Valor por mês em reais"><button class="btn pri">Adicionar</button></form></section>
+<section class="card"><div class="row"><div><h2>O que entra todo mês</h2><p class="mut"><span id="rmes"></span> Toque em Editar para mudar um mês ou daqui para a frente.</p></div><b class="num" id="rtot"></b></div><div id="rlist"></div><form id="rf" class="add"><input id="rnome" required maxlength="80" placeholder="Quem paga" aria-label="Quem paga"><input id="rvalor" required inputmode="decimal" placeholder="0,00" aria-label="Valor por mês em reais"><button class="btn pri">Adicionar</button></form></section>
 <section class="card"><div><h2>Gastos fixos</h2><p class="mut">Mudanças aqui salvam sozinhas e valem para todos os meses, inclusive os passados.</p></div><div id="flist"></div></section><div><button class="btn q" type="button" id="sair">Sair da conta</button></div></div>
 
 <div class="view" id="v-caixinhas" hidden>
@@ -179,7 +179,8 @@ dialog form{padding:22px;display:grid;gap:16px}.foot{display:flex;justify-conten
 
 <dialog id="dq" aria-labelledby="t1"><form id="nq"><h2 id="t1">Novo quadro de 12 meses</h2><label class="f">Nome<input id="nqnome" required maxlength="40" placeholder="Ex.: 2028"></label><label class="f">Primeiro mês<input id="nqini" type="month" required></label><p class="err" role="alert"></p><div class="foot"><button class="btn q" type="button" data-x>Cancelar</button><button class="btn pri">Criar quadro</button></div></form></dialog>
 <dialog id="dbn" aria-labelledby="t4"><form id="bf"><div><h2 id="t4">Adicionar bônus</h2><p class="mut cap" id="bmes"></p></div><label class="f">Nome<input id="bnome" required maxlength="80" value="Bônus"></label><label class="f">Valor (R$)<input id="bvalor" required inputmode="decimal" placeholder="0,00"></label><p class="err" role="alert"></p><div class="foot"><button class="btn q" type="button" data-x>Cancelar</button><button class="btn pri">Adicionar</button></div></form></dialog>
-<dialog id="de" aria-labelledby="t6"><form id="ef"><div><h2 id="t6">Editar recebimento</h2><p class="mut">Vale para todos os meses.</p></div><label class="f">Quem paga<input id="enome" required maxlength="80"></label><label class="f">Valor por mês (R$)<input id="evalor" required inputmode="decimal"></label><p class="err" role="alert"></p><div class="foot"><button class="btn q" type="button" id="edel" style="margin-right:auto">Apagar</button><button class="btn q" type="button" data-x>Cancelar</button><button class="btn pri">Salvar</button></div></form></dialog>
+<dialog id="de" aria-labelledby="t6"><form id="ef"><div><h2 id="t6">Editar recebimento</h2><p class="mut cap" id="emes"></p></div><label class="f">Quem paga<input id="enome" required maxlength="80"></label><label class="f">Valor por mês (R$)<input id="evalor" required inputmode="decimal" placeholder="0,00"></label>
+<div role="radiogroup" aria-label="Onde vale a mudança"><p class="mut">Onde vale a mudança</p><label class="ck"><input type="radio" name="onde" value="frente"><span id="efrente"></span></label><label class="ck"><input type="radio" name="onde" value="so"><span id="eso"></span></label><label class="ck"><input type="radio" name="onde" value="todos">Todos os meses, até os que já passaram</label></div><p class="err" role="alert"></p><div class="foot"><button class="btn q" type="button" id="edel" style="margin-right:auto">Apagar</button><button class="btn q" type="button" data-x>Cancelar</button><button class="btn pri">Salvar</button></div></form></dialog>
 <dialog id="dr" aria-labelledby="t5"><form id="rs"><h2 id="t5">Resumo do mês</h2><div id="rtxt" tabindex="0"></div><p class="err" role="alert"></p><div class="foot" style="flex-wrap:wrap"><button class="btn q" type="button" data-x>Fechar</button><button class="btn" type="button" id="rcopia" style="background:var(--soft)">Copiar</button><button class="btn pri" id="renvia">Enviar</button></div></form></dialog>
 <dialog id="df" aria-labelledby="t2"><form id="ff"><h2 id="t2">Novo gasto fixo</h2><label class="f">Nome<input id="fnome" required maxlength="80" placeholder="Ex.: Internet"></label><label class="f">Valor por mês (R$)<input id="fvalor" required inputmode="decimal" placeholder="0,00"></label><label class="ck"><input type="checkbox" id="fpar">É parcelado</label><div class="g2" id="fbox" hidden><label class="f">Parcelas<input id="fparc" type="number" min="2" max="120" value="8"></label><label class="f">Mês da 1ª parcela<input id="fini" type="month"></label></div><p class="err" role="alert"></p><div class="foot"><button class="btn q" type="button" data-x>Cancelar</button><button class="btn pri">Adicionar</button></div></form></dialog>
 <dialog id="dc" aria-labelledby="t3"><form id="nc"><h2 id="t3">Nova caixinha</h2><label class="f">Nome<input id="ncnome" required maxlength="40" placeholder="Ex.: Lua de mel"></label>
@@ -205,6 +206,10 @@ const addMes=(m,k)=>{const[y,mm]=m.split("-").map(Number),t=y*12+mm-1+k;return M
 const difMes=(a,b)=>{const[ya,ma]=a.split("-").map(Number),[yb,mb]=b.split("-").map(Number);return(ya-yb)*12+ma-mb};
 const fixosDoMes=(fx,m)=>fx.map(f=>{if(!f.parcelas)return f;const i=difMes(m,f.inicio);return i>=0&&i<f.parcelas?{...f,parc:`Parcela ${i+1} de ${f.parcelas}`}:null}).filter(Boolean);
 const calc=(o,mes,m)=>{const fx=fixosDoMes(o.fixos,m).filter(f=>!mes.fora.includes(f.id)),f=soma(fx),c=soma(mes.contas);return{fx,f,c,entra:o.salario,gasto:f+c,sobra:o.salario-f-c}};
+// desde = {mês: valor a partir dele}; antes da primeira mudança vale r.valor; 0 = não recebe
+const valorEm=(r,m)=>{const k=Object.keys(r.desde||{}).filter(x=>x<=m).sort().pop();return k?r.desde[k]:r.valor};
+function mudaRenda(r,m,v,onde){if(onde==="todos")return{...r,valor:v,desde:{}};
+  const d=Object.fromEntries(Object.entries(r.desde||{}).filter(([k])=>onde==="so"||k<m));if(onde==="so")d[addMes(m,1)]??=valorEm(r,m);return{...r,desde:{...d,[m]:v}}}
 const linhas=a=>a.flatMap(v=>Array(10).fill(v*100));
 function gerar(t,n,meta,passo){
   if(t==="m6")return linhas([30,40,40,50,50,50,75,75,90,100]);
@@ -220,6 +225,8 @@ console.assert(parseValor("1.234,50")===123450&&parseValor("5.000")===500000&&pa
 console.assert(addMes("2026-12",1)==="2027-01"&&addMes("2027-01",-1)==="2026-12"&&difMes("2027-07","2026-12")===7,"meses");
 console.assert(tot(gerar("m6"))===600000&&tot(gerar("m10"))===1000000&&tot(gerar("m15"))===1540000,"tabelas prontas");
 console.assert(tot(gerar("aos-poucos",100,500000))===500000&&tot(gerar("iguais",7,123400))===123400&&!gerar("iguais",100,5000),"metas");
+{const R={valor:4500},v=r=>["2026-11","2026-12","2027-01","2027-02"].map(m=>valorEm(r,m)).join(),a=mudaRenda(R,"2027-01",3500,"frente"),b=mudaRenda(R,"2026-12",5000,"so");
+console.assert(v(a)==="4500,4500,3500,3500"&&v(b)==="4500,5000,4500,4500"&&v(mudaRenda(a,"2026-12",0,"so"))==="4500,0,3500,3500"&&v(mudaRenda(b,"2026-12",1,"frente"))==="4500,1,1,1"&&v(mudaRenda(b,"2026-12",9,"todos"))==="9,9,9,9","mudaRenda")}
 console.assert(calc({salario:100000,fixos:[{id:"a",valor:10000},{id:"b",valor:5000,parcelas:8,inicio:"2026-12"}]},{contas:[{valor:20000}],fora:[]},"2026-12").sobra===65000,"sobra");
 
 // ---- estado ----
@@ -250,8 +257,9 @@ function li(el,{nome,meta,valor,pago,check,acao,feito="pago"}){const r=h(check?"
 const chave=c=>c.id||"c_"+(c.nome+"_"+c.valor).replace(/[^A-Za-z0-9]/g,"_");
 // no mesmo registro: b_xxx = bônus do mês {nome,valor} (null = apagado), r_xxx = salário ou bônus recebido
 const bonus=m=>Object.entries(pagos[m]||{}).filter(([k,v])=>k.startsWith("b_")&&v?.valor>0).map(([id,v])=>({id,...v,bonus:true}));
-const entradas=m=>[...orc.rendas,...bonus(m)].map(x=>({...x,ok:!!pagos[m]?.["r_"+x.id]}));
-const conta=m=>calc({...orc,salario:orc.salario+soma(bonus(m))},mesDe(m),m);
+const rendasEm=m=>orc.rendas.map(r=>({...r,valor:valorEm(r,m)}));
+const entradas=m=>[...rendasEm(m).filter(r=>r.valor),...bonus(m)].map(x=>({...x,ok:!!pagos[m]?.["r_"+x.id]}));
+const conta=m=>calc({...orc,salario:soma(entradas(m))},mesDe(m),m);
 const itens=m=>{const p=pagos[m]||{},mes=mesDe(m);return[...calc(orc,mes,m).fx.map(f=>({...f,k:f.id,fixo:true})),...mes.contas.map((c,i)=>({...c,k:chave(c),i}))].map(x=>({...x,pago:!!p[x.k]}))};
 const falta=m=>soma(itens(m).filter(x=>!x.pago));
 function marca(m,k,v){const q=qid,tinha=pagos[m];pagos[m]={...tinha,[k]:v};render();salvar(`quadros/${q}/pagos/${m}`,{[k]:v},tinha?"update":"set",()=>{if(q!==qid)return;if(tinha)pagos[m]={...pagos[m],[k]:tinha[k]};else delete pagos[m];render()})}
@@ -302,8 +310,8 @@ function telaMeses(){const q=quadro(),ms=lista(),tb=limpa("tabs");quadros.forEac
   const fo=fixosDoMes(orc.fixos,sel).filter(f=>mes.fora.includes(f.id)),e=limpa("dfora");$("foras").hidden=!fo.length;fo.forEach(f=>li(e,{nome:f.nome,valor:f.valor,acao:["Voltar",()=>muda({fora:mes.fora.filter(x=>x!==f.id)})]}));
   if(document.activeElement!==$("nota"))$("nota").value=mes.nota;$("dbar").hidden=!rasc[rk(sel)]}
 const muda=p=>{rasc[rk(sel)]={...mesDe(sel),...p};render()};
-function telaFixos(){$("rtot").textContent=brl(orc.salario);const l=limpa("rlist",orc.rendas.length?"":"Nada cadastrado ainda.");orc.rendas.forEach(x=>li(l,{nome:x.nome,meta:"Todo mês",valor:x.valor,acao:["Editar",()=>editaRenda(x)]}));const f=limpa("flist",orc.fixos.length?"":"Nenhum gasto fixo ainda.");orc.fixos.forEach(x=>li(f,{nome:x.nome,meta:x.parcelas?`${x.parcelas} parcelas, de ${nomeMes(x.inicio)} a ${nomeMes(addMes(x.inicio,x.parcelas-1))}`:"Todo mês",valor:x.valor,acao:["✕",()=>salvarOrc({...orc,fixos:orc.fixos.filter(y=>y.id!==x.id)}),true]}))}
-let eid;const editaRenda=x=>{eid=x.id;$("enome").value=x.nome;$("evalor").value=fmt(x.valor);abre("de")};
+function telaFixos(){const M=sel||foco,rs=rendasEm(M);$("rtot").textContent=brl(soma(rs));$("rmes").textContent=`Valores de ${nomeMes(M)}.`;const l=limpa("rlist",orc.rendas.length?"":"Nada cadastrado ainda.");rs.forEach(x=>li(l,{nome:x.nome,meta:x.valor?"":"Não recebe neste mês",valor:x.valor,acao:["Editar",()=>editaRenda(x)]}));const f=limpa("flist",orc.fixos.length?"":"Nenhum gasto fixo ainda.");orc.fixos.forEach(x=>li(f,{nome:x.nome,meta:x.parcelas?`${x.parcelas} parcelas, de ${nomeMes(x.inicio)} a ${nomeMes(addMes(x.inicio,x.parcelas-1))}`:"Todo mês",valor:x.valor,acao:["✕",()=>salvarOrc({...orc,fixos:orc.fixos.filter(y=>y.id!==x.id)}),true]}))}
+let eid;const onde=()=>document.querySelector("[name=onde]:checked").value;const editaRenda=x=>{eid=x.id;$("enome").value=x.nome;$("evalor").value=x.valor?fmt(x.valor):"";const n=nomeMes(sel||foco);$("emes").textContent=n;$("efrente").textContent=`De ${n} em diante`;$("eso").textContent=`Só em ${n}`;document.querySelector("[name=onde][value=frente]").checked=true;abre("de")};
 const salvarRendas=a=>salvarOrc({...orc,rendas:a,salario:soma(a)});
 const salvarOrc=o=>{orc=o;render();salvar("config/orcamento",o)};
 
@@ -344,8 +352,8 @@ $("cdel").onclick=()=>confirma($("cdel"),"Toque de novo para apagar",()=>db.doc(
 $("pf").onsubmit=e=>{e.preventDefault();const v=parseValor($("pvalor").value),n=$("pnome").value.trim();if(!v||!n){$(v?"pnome":"pvalor").focus();status("Confira o nome e o valor.");return}muda({contas:[...mesDe(sel).contas,{id:Math.random().toString(36).slice(2,10),nome:n,valor:v}]});$("pf").reset();$("pnome").focus()};
 $("nota").oninput=()=>muda({nota:$("nota").value});
 $("rf").onsubmit=e=>{e.preventDefault();const v=parseValor($("rvalor").value),n=$("rnome").value.trim();if(!v||!n)return status("Confira o nome e o valor.");salvarRendas([...orc.rendas,{id:Math.random().toString(36).slice(2,10),nome:n,valor:v}]);$("rf").reset()};
-$("ef").onsubmit=e=>{e.preventDefault();const valor=parseValor($("evalor").value),nome=$("enome").value.trim();if(!valor||!nome)return falha("de","Confira o nome e o valor.");salvarRendas(orc.rendas.map(y=>y.id===eid?{...y,nome,valor}:y));$("de").close()};
-$("edel").onclick=()=>confirma($("edel"),"Apagar?",()=>{salvarRendas(orc.rendas.filter(y=>y.id!==eid));$("de").close()});
+$("ef").onsubmit=e=>{e.preventDefault();const valor=parseValor($("evalor").value),nome=$("enome").value.trim();if(!valor||!nome)return falha("de","Confira o nome e o valor.");salvarRendas(orc.rendas.map(y=>y.id===eid?mudaRenda({...y,nome},sel||foco,valor,onde()):y));$("de").close()};
+$("edel").onclick=()=>confirma($("edel"),"Apagar?",()=>{salvarRendas(onde()==="todos"?orc.rendas.filter(y=>y.id!==eid):orc.rendas.map(y=>y.id===eid?mudaRenda(y,sel||foco,0,onde()):y));$("de").close()});
 $("bf").onsubmit=e=>{e.preventDefault();const v=parseValor($("bvalor").value),n=$("bnome").value.trim();if(!v||!n)return falha("dbn","Confira o nome e o valor.");marca(sel,"b_"+Math.random().toString(36).slice(2,10),{nome:n,valor:v});$("dbn").close();$("bf").reset()};
 $("rs").onsubmit=e=>{e.preventDefault();navigator.share?.({text:txt}).catch(x=>{if(x.name!=="AbortError")falha("dr","Não abriu para enviar. Use Copiar.")})};
 $("rcopia").onclick=async()=>{const b=$("rcopia");try{await navigator.clipboard.writeText(txt);b.textContent="Copiado ✓";setTimeout(()=>b.textContent="Copiar",2000)}catch{falha("dr","Não copiou. Segure o dedo no texto para copiar.")}};
